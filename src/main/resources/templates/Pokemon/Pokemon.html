@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+    <head>
+        <title>Nombre Pokemon</title>
+    </head>
+
+    <body class="layout-container" layout:fragment="body">
+        <div class="pokemonData">
+            <div class="tab" role="tabpanel">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="active" data-target="#Section1"><i class="bi bi-window-fullscreen"></i></li>
+                    <li data-target="#Section2"><i class="bi bi-file-text"></i></li>
+                    <li data-target="#Section3"><i class="bi bi-graph-up"></i></li>
+                    <li data-target="#Section4"><i class="bi bi-crosshair2"></i></li>
+                </ul>
+
+                <div class="tabPoke tab-content tabs">
+                    <div class="tab-pane fade in active" id="Section1">
+                        <div class="pokeStyle">
+                            <svg width="100%" height="100%" viewBox="55 0 100 200">
+                            <path id="arco"
+                                  d="M 0 300 A 280 250 0 0 1 280 0"
+                                  stroke="black"
+                                  stroke-width="45"
+                                  fill="transparent" />
+                            </svg>
+                            <div class="contenedorInfo">
+                                <div class="infosDiv" th:data-id="${pokemon.id}">
+                                    <p>Pokédex No.</p>
+                                    <p th:text="${pokemon.id}"></p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Nombre</p>
+                                    <p th:text="${pokemon.name}"></p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Tipo</p>
+                                    <p class="card-text">
+                                        <span th:each="type : ${pokemon.types}" 
+                                              th:text="${type}" 
+                                              th:class="${type} + '-type etiqueta'">
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Exp. Base</p>
+                                    <p th:text="${pokemon.base_experience}"></p>
+                                </div>
+                            </div>
+                            <div class="contenedorInfo">
+                                <div class="infosDiv">
+                                    <p>Altura</p>
+                                    <p th:text="${pokemon.height} + ' m'" style="text-transform: lowercase;"></p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Peso</p>
+                                    <p th:text="${pokemon.weight} + ' kg'" style="text-transform: lowercase;"></p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Región</p>
+                                    <p th:text="${pokemon.region}"></p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Generación</p>
+                                    <p th:text="${pokemon.generation}"></p>
+                                </div>
+                                <div class="infosDiv">
+                                    <p>Hábitat</p>
+                                    <p th:text="${pokemon.habitat}"></p>
+                                </div>  
+                            </div>
+                            <div class="contenedorInfo2" th:if="${pokemon['heldItems'] != null}">
+                                <div class="heldItem">
+                                    <div class="heldItemdiv">
+                                        <strong>Objetos Equipables</strong>
+                                        <div>
+                                            <strong th:text="${pokemon['heldItems'][0]['name']}"></strong>
+                                            <img th:src="${pokemon['heldItems'][0]['image']}" alt="Imagen del objeto">
+                                        </div>
+                                    </div>
+                                    <p th:text="${pokemon['heldItems'][0]['description']}"></p>
+                                </div>
+                            </div>
+                            <div class="contenedorInfo2" th:if="${pokemon['heldItemsMessage'] != null}">
+                                <div class="heldItem">
+                                    <div class="heldItemdiv">
+                                        <strong>Objetos Equipables</strong>
+                                    </div>
+                                    <p th:text="${pokemon['heldItemsMessage']}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="Section2">
+                        <div class="pokeStyle">
+                            <svg width="100%" height="100%" viewBox="55 0 100 200">
+                            <path id="arco"
+                                  d="M 0 300 A 280 250 0 0 1 280 0"
+                                  stroke="black"
+                                  stroke-width="45"
+                                  fill="transparent" />
+                            </svg>
+                            <div class="descripcionesPoke">
+                                <div th:each="entry : ${pokemon.flavor_text_entries}">
+                                    <p th:text="${entry.flavor_text}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="Section3">
+                        <div class="pokeStyle">
+                            <svg width="100%" height="100%" viewBox="55 0 100 200">
+                            <path id="arco"
+                                  d="M 0 300 A 280 250 0 0 1 280 0"
+                                  stroke="black"
+                                  stroke-width="45"
+                                  fill="transparent" />
+                            </svg>
+
+                            <div class="seccionData">
+                                <div class="grafico">
+                                    <canvas 
+                                        th:data-gradient="${pokemon.backgroundGradient}"
+                                        th:id="'radarChart_' + ${pokemon.id}">
+                                    </canvas>
+                                </div>
+                                <ul>
+                                    <li th:each="ability : ${pokemon.abilities}">
+                                        <span th:text="${ability.name}"></span>
+                                        <span th:text="${ability.flavor_text}"></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="Section4">
+                        <div class="spritesPoke">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="spritesPokeBack" th:attr="data-gradient=${pokemon.backgroundGradient}">
+                <div class="spritesPoke">
+                    <h2 th:text="${pokemon.id}"></h2>
+                    <h4 th:text="${pokemon.name}"></h4>
+                    <div class="spritesGifs">
+                        <div>
+                            <img src="/masculino.png" alt="masculino" id="imgM"/>
+                            <img src="/femenino.png" alt="femenino" id="imgF"/>
+                        </div>
+                        <div>
+                            <img src="/masculino_shiny.png" alt="masculino shiny" id="imgMS"/>
+                            <img src="/femenino_shiny.png" alt="femenino shiny" id="imgFS"/>
+                        </div>
+                    </div>
+                    <img th:src="${pokemon.gifs != 'desconocido' and #lists.size(pokemon.gifs) > 0 ? pokemon.gifs[0] : '/sombraPokemon.png'}"
+                         class="card-img-top"
+                         alt="GIF de Pokémon"
+                         id="pokemonGif"
+                         th:style="'height:' + (${pokemon.height} * 11) + 'vh;'"
+                         th:attr="onclick='playCry(' + ${pokemon.id} + ')'" />
+                    <audio id="pokemonCry"></audio>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Función para convertir HEX a RGBA
+            function hexToRgba(hex, alpha) {
+                hex = hex.replace('#', '');
+                const r = parseInt(hex.substring(0, 2), 16);
+                const g = parseInt(hex.substring(2, 4), 16);
+                const b = parseInt(hex.substring(4, 6), 16);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+
+            function changeGIF() {
+                let gifs = [
+                    $("#pokemonGif").attr("src"),
+                    "[[${pokemon.gifs[1]}]]",
+                    "[[${pokemon.gifs[2]}]]",
+                    "[[${pokemon.gifs[3]}]]"
+                ];
+
+                // Asignar eventos de clic a cada imagen para cambiar el GIF
+                $("#imgM").click(function () {
+                    $("#pokemonGif").attr("src", gifs[0]);
+                });
+                $("#imgF").click(function () {
+                    $("#pokemonGif").attr("src", gifs[1]);
+                });
+                $("#imgMS").click(function () {
+                    $("#pokemonGif").attr("src", gifs[2]);
+                });
+                $("#imgFS").click(function () {
+                    $("#pokemonGif").attr("src", gifs[3]);
+                });
+            }
+
+            function changeIconG() {
+                let gifs = [
+                    "[[${pokemon.gifs[0]}]]",
+                    "[[${pokemon.gifs[1]}]]",
+                    "[[${pokemon.gifs[2]}]]",
+                    "[[${pokemon.gifs[3]}]]"
+                ];
+
+                $("#pokemonGif").attr("src", gifs[0]);
+
+                $(".spritesGifs img").click(function () {
+                    let index = $(".spritesGifs img").index(this); // Obtener índice del clic
+                    $("#pokemonGif").attr("src", gifs[index]); // Cambiar el GIF principal
+
+                    $(".spritesGifs img").removeClass("seleccionado");
+                    $(this).addClass("seleccionado");
+                });
+
+                // Resaltar el primer ícono por defecto
+                $("#imgM").addClass("seleccionado");
+            }
+
+            $(document).ready(function () {
+                const pokemonData = $(".spritesPokeBack");
+                const gradientColors = pokemonData.attr("data-gradient");
+                if (gradientColors) {
+                    let colorArray = gradientColors.split(',')
+                            .map(color => hexToRgba(color.trim(), 0.85));
+
+                    let transparentGradient = colorArray.length > 1
+                            ? `${colorArray[0]} 25%, ${colorArray[1]} 100%`
+                            : `${colorArray[0]} 100%`;
+
+                    pokemonData.css("background-image", `linear-gradient(75deg, ${transparentGradient})`);
+                }
+
+                changeGIF();
+                changeIconG();
+
+                // Asigna el color inicial al cargar la página
+                $(".tabPoke").css({"background-color": "#ff3b46", "color": "white"});
+                $(".nav-tabs li.active").css({"background-color": "#ff3b46", "color": "white"});
+                $(".nav-tabs li").click(function () {
+                    $(".nav-tabs li").removeClass("active");
+                    $(this).addClass("active");
+                    let target = $(this).attr("data-target");
+                    $(".tab-pane").removeClass("in active");
+                    $(target).addClass("in active");
+                    // Restablecer estilos de todos los elementos antes de aplicar el nuevo color
+                    $(".nav-tabs li").css({"background-color": "", "color": ""});
+                    // Establecemos los colores dinámicamente
+                    let backgroundColor, textColor;
+                    if (target === "#Section1") {
+                        backgroundColor = "#ff3b46";
+                        textColor = "white";
+                    } else if (target === "#Section2") {
+                        backgroundColor = "#7ed6d6";
+                        textColor = "white";
+                    } else if (target === "#Section3") {
+                        backgroundColor = "#7ea0d6";
+                        textColor = "white";
+                    } else if (target === "#Section4") {
+                        backgroundColor = "#b67ed6";
+                        textColor = "white";
+                    }
+
+                    $(".tabPoke").css({"background-color": backgroundColor, "color": textColor});
+                    $(this).css({"background-color": backgroundColor, "color": textColor});
+                });
+            });
+            $(document).ready(function () {
+                $(".grafico canvas").each(function () {
+                    const $canvas = $(this);
+                    // Obtener las clases y construir la imagen dinámica
+                    const gradientColors = $canvas.data("gradient");
+                    let transparentGradient;
+                    // Dividir y convertir los colores a RGBA con transparencia
+                    transparentGradient = gradientColors.split(',').map(color => hexToRgba(color.trim(), 0.7)).join(', ');
+                    // Construir la propiedad `background-image`
+                    const backgroundImage = `linear-gradient(45deg, ${transparentGradient} 100%)`;
+                    // Aplicar el estilo dinámico
+                    $canvas.css("background-image", backgroundImage);
+                });
+                const pokemonId = $(".infosDiv").data("id");
+                $.ajax({
+                    url: `/pokemons/stats/json/${pokemonId}`,
+                    method: 'GET',
+                    success: function (pokemon) {
+                        const canvasId = `radarChart_${pokemon.id}`;
+                        const canvasElement = document.getElementById(canvasId);
+                        if (canvasElement) {
+                            const ctx = canvasElement.getContext('2d');
+                            new Chart(ctx, {
+                                type: 'radar',
+                                data: {
+                                    labels: pokemon.stats.map(stat => stat.name.replace('-', '\n').toUpperCase()),
+                                    datasets: [{
+                                            data: pokemon.stats.map(stat => stat.base_stat),
+                                            backgroundColor: 'rgba(86, 228, 170, 0.5)',
+                                            borderColor: '#36498f',
+                                            borderWidth: 3
+                                        }]
+                                },
+                                options: {
+                                    plugins: {
+                                        datalabels: {
+                                            color: '#1a2345',
+                                            font: {size: 13, weight: 'bold'},
+                                            formatter: function (value, context) {
+                                                const label = context.chart.data.labels[context.dataIndex];
+                                                return `${label}\n${value}`;
+                                            },
+                                            anchor: 'end',
+                                            align: 'end'
+                                        },
+                                        legend: {display: false},
+                                        title: {display: false}
+                                    },
+                                    scales: {
+                                        r: {
+                                            suggestedMin: 0,
+                                            suggestedMax: 255,
+                                            ticks: {display: false},
+                                            grid: {display: false},
+                                            pointLabels: {display: false}
+                                        }
+                                    }
+                                },
+                                plugins: [ChartDataLabels]
+                            });
+                        }
+                    },
+                    error: function (err) {
+                        console.error('Error al obtener datos:', err);
+                    }
+                });
+            });
+
+            function playCry(pokemonId) {
+                const audioElement = document.getElementById("pokemonCry");
+                audioElement.src = `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${pokemonId}.ogg`;
+                audioElement.play();
+            }
+        </script>
+    </body>
+</html>

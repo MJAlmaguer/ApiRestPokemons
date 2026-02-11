@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+    <head>
+        <title>Home</title>
+    </head>
+
+    <body layout:fragment="body">
+        <div class="luces"></div>
+
+        <div class="contenedor" id="pokemon-data">
+            <!--Formulario-->
+            <div class="formSearch">
+                <form id="search-form">
+                    <div class="busIn">
+                        <div class="busSele">
+                            <div class="dropdown" id="region-select">
+                                <a class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButtonRegion"
+                                   data-bs-toggle="dropdown">Región</a>
+                                <ul class="dropdown-menu" id="region-dropdown">
+                                    <th:block th:each="region : ${regions}">
+                                        <li><a class="dropdown-item" th:attr="data-value=${region}" th:text="${region}"></a></li>
+                                    </th:block>
+                                </ul>
+                            </div>
+                            <div class="dropdown" id="tipo-select">
+                                <a class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButtonType"
+                                   data-bs-toggle="dropdown">Tipo</a>
+                                <ul class="dropdown-menu" id="tipo-dropdown">
+                                    <th:block th:each="type : ${types}">
+                                        <li><a class="dropdown-item" th:attr="data-value=${type}" th:text="${type}"></a></li>
+                                    </th:block>
+                                </ul>
+                            </div>
+
+                            <input type="text" id="nombre-input" placeholder="Escribe nombres de pokemón y presiona enter" class="form-control" />
+                            <button type="button" id="searchButton" class="btn btn-primary">Buscar</button>
+                        </div>
+                        <div class="selectos" style="display: none;">
+                            <div id="region-container">
+                            </div>
+                            <div id="tipo-container">
+                            </div>
+                            <div id="nombre-container">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campos ocultos para enviar valores dinámicos -->
+                    <input type="hidden" name="tipos" id="hidden-tipos" />
+                    <input type="hidden" name="nombres" id="hidden-nombres" />
+                    <input type="hidden" name="regiones" id="hidden-regiones" />
+                </form>
+            </div>
+
+            <div th:if="${pokemones == null or pokemones.isEmpty()}" class="alert alert-warning">
+                No se encontraron resultados.
+            </div>
+
+            <!--Cards-->
+            <div th:if="${pokemones != null and !pokemones.isEmpty()}" class="cards">
+                <div th:each="pokemon : ${pokemones}" class="three-d-wrapper">
+                    <style class="efecto"></style>
+                    <div class="card" th:style="'background: linear-gradient(45deg, ' + ${pokemon.backgroundGradient} + ' 80%' + ');'">
+                        <input type="checkbox" id="checkbox-${pokemon.id}-1" class="detalles">
+                        <div class="contenido">
+                            <div class="frente boton">
+                                <h2 class="card-number" th:text="'#' + ${pokemon.id}"></h2>
+                                <img th:src="${pokemon.image != null ? pokemon.image : '/sombraPokemon.png'}" 
+                                     class="card-img-top" 
+                                     alt="Imagen de Pokémon">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title" th:text="${pokemon.name}"></h5>
+                                    <p class="card-text">
+                                        <span th:each="type : ${pokemon.types}" 
+                                              th:text="${type}" 
+                                              th:class="'badge ' + ${type} + '-type etiqueta'">
+                                        </span>
+                                    </p>
+                                    <div class="stats">
+                                        <div th:each="stat : ${pokemon.stats}">
+                                            <span th:text="${stat.name}">Nombre</span>
+                                            <span th:text="${stat.base_stat}">Valor</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="atras">
+                                <div class="ordenAtras">
+                                    <div class="btnsAcceso">
+                                        <div class="regresar boton">
+                                            <i class="bi bi-arrow-left"></i>
+                                        </div>
+                                        <div>
+                                            <a th:href="@{/pokemons/{id}(id=${pokemon.id})}">
+                                                <img src="/pokemon-go-plus.png" alt="pokeballGEt"/>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5 class="card-title" th:text="${pokemon.name}"></h5>
+                                    </div>
+                                    <div class="grafico">
+                                        <canvas 
+                                            th:data-gradient="${pokemon.backgroundGradient}" 
+                                            th:class="${pokemon.habitat != 'Desconocido' ? pokemon.habitat.toLowerCase().replace(' ', '-') : 'default'}" 
+                                            th:id="'radarChart_' + ${pokemon.id}">
+                                        </canvas>
+                                    </div>
+                                    <div>
+                                        <span class="generation" th:text="'-- '+ ${pokemon.region}+ ' --'">Región</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paginación -->
+            <nav aria-label="Page navigation" class="mt-4">
+                <!-- Botón 'Anterior' -->
+                <a th:href="@{/pokemons(page=${currentPage - 1})}" 
+                   class="btn btn-link" 
+                   th:classappend="${currentPage == 0} ? 'disabled'">Anterior</a>
+
+                <!-- Paginación dinámica -->
+                <span th:each="i : ${#numbers.sequence(currentPage - 5 > 0 ? currentPage - 5 : 0, currentPage + 5 < totalPages - 1 ? currentPage + 5 : totalPages - 1)}">
+                    <a th:href="@{/pokemons(page=${i})}" 
+                       class="btn btn-link" 
+                       th:classappend="${currentPage == i} ? 'active'">
+                        <span th:text="${i + 1}"></span>
+                    </a>
+                </span>
+
+                <!-- Botón 'Siguiente' -->
+                <a th:href="@{/pokemons(page=${currentPage + 1})}" 
+                   class="btn btn-link" 
+                   th:classappend="${currentPage == totalPages - 1} ? 'disabled'">Siguiente</a>
+            </nav>  
+
+        </div>
+        <script>
+            document.querySelectorAll('.card').forEach(card => {
+                let isMoving = false; // Bandera para controlar los frames
+
+                card.addEventListener('mousemove', (e) => {
+                    if (!isMoving) {
+                        isMoving = true;
+                        requestAnimationFrame(() => {
+                            const rect = card.getBoundingClientRect();
+                            const l = e.offsetX || (e.clientX - rect.left); // Posición horizontal dentro de la tarjeta
+                            const t = e.offsetY || (e.clientY - rect.top);  // Posición vertical dentro de la tarjeta
+
+                            const px = Math.abs(Math.floor(100 / rect.width * l) - 100); // Ajuste horizontal
+                            const py = Math.abs(Math.floor(100 / rect.height * t) - 100); // Ajuste vertical
+
+                            const lp = (50 + (px - 50) / 1.5); // Ajuste para gradiente horizontal
+                            const tp = (50 + (py - 50) / 1.5); // Ajuste para gradiente vertical
+
+                            // Aplicar propiedades CSS dinámicas
+                            card.style.setProperty('--gradient-x', `${lp}%`);
+                            card.style.setProperty('--gradient-y', `${tp}%`);
+
+                            isMoving = false; // Liberamos la bandera para el próximo frame
+                        });
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    // Reseteamos la posición al salir
+                    card.style.setProperty('--gradient-x', '50%');
+                    card.style.setProperty('--gradient-y', '50%');
+                });
+            });
+
+            document.querySelectorAll('.card').forEach(card => {
+                const wrapper = card.closest('.three-d-wrapper');
+                wrapper.style.perspective = '1000px'; // Garantiza profundidad 3D
+
+                const image = card.querySelector('.card-img-top');
+
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const mouseX = e.clientX - rect.left; // Posición X del mouse relativa al elemento
+                    const mouseY = e.clientY - rect.top;  // Posición Y del mouse relativa al elemento
+
+                    // Cálculos para inclinación
+                    const rotateX = ((mouseY / rect.height) - 0.5) * -15; // Mueve eje X (arriba/abajo)
+                    const rotateY = ((mouseX / rect.width) - 0.5) * 15;  // Mueve eje Y (izquierda/derecha)
+
+                    // Aplica transformación 3D
+                    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.1)`;
+                    image.style.transform = `scale(1.1)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    // Restablece transformaciones
+                    card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+                    image.style.transform = 'scale(1)'
+                });
+            });
+
+            document.querySelectorAll('.boton').forEach(boton => {
+                boton.addEventListener('click', (event) => {
+                    const checkbox = event.target.closest('.card').querySelector('.detalles');
+                    checkbox.checked = !checkbox.checked;
+                });
+            });
+
+            $(document).ready(function () {
+                $("#dropdownMenuButtonType").on("click", function () {
+                    var dropdownInstance = new bootstrap.Dropdown(this);
+                    dropdownInstance.toggle();
+                });
+
+                $("#dropdownMenuButtonRegion").on("click", function () {
+                    var dropdownInstance = new bootstrap.Dropdown(this);
+                    dropdownInstance.toggle();
+                });
+
+                // Función para convertir HEX a RGBA
+                function hexToRgba(hex, alpha) {
+                    hex = hex.replace('#', '');
+                    const r = parseInt(hex.substring(0, 2), 16);
+                    const g = parseInt(hex.substring(2, 4), 16);
+                    const b = parseInt(hex.substring(4, 6), 16);
+                    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                }
+
+                // Iterar sobre los elementos del canvas
+                $(".grafico canvas").each(function () {
+                    const $canvas = $(this);
+
+                    // Obtener las clases y construir la imagen dinámica
+                    const habitatClass = $canvas.attr("class");
+                    const gradientColors = $canvas.data("gradient");
+                    const habitatImage = `/habitats/${habitatClass}_Habitat.png`;
+
+                    let transparentGradient;
+                    if (habitatClass === "default") {
+                        transparentGradient = gradientColors;
+                    } else {
+                        // Dividir y convertir los colores a RGBA con transparencia
+                        transparentGradient = gradientColors.split(',').map(color => hexToRgba(color.trim(), 0.6)).join(', ');
+                    }
+
+                    // Construir la propiedad `background-image`
+                    const backgroundImage = `linear-gradient(45deg, ${transparentGradient} 80%), url(${habitatImage})`;
+
+                    // Aplicar el estilo dinámico
+                    $canvas.css("background-image", backgroundImage);
+                });
+
+                $.ajax({
+                    url: '/pokemons/stats/json',
+                    method: 'GET',
+                    success: function (data) {
+                        // Crear gráfica para cada Pokémon
+                        data.forEach(pokemon => {
+                            const canvasId = `radarChart_${pokemon.id}`;
+                            const canvasElement = document.getElementById(canvasId);
+
+                            // Verificar si el elemento canvas existe antes de generar la gráfica
+                            if (canvasElement) {
+                                const ctx = canvasElement.getContext('2d');
+
+                                new Chart(ctx, {
+                                    type: 'radar',
+                                    data: {
+                                        labels: pokemon.stats.map(stat => stat.name.replace('-', '\n').toUpperCase()),
+                                        datasets: [{
+                                                data: pokemon.stats.map(stat => stat.base_stat),
+                                                backgroundColor: 'rgba(86, 228, 170, 0.5)',
+                                                borderColor: '#36498f',
+                                                borderWidth: 3
+                                            }]
+                                    },
+                                    options: {
+                                        plugins: {
+                                            datalabels: {
+                                                color: '#1a2345',
+                                                font: {
+                                                    size: 13,
+                                                    weight: 'bold'
+                                                },
+                                                formatter: function (value, context) {
+                                                    const label = context.chart.data.labels[context.dataIndex];
+                                                    return `${label}\n${value}`;
+                                                },
+                                                anchor: 'end',
+                                                align: 'end'
+                                            },
+                                            legend: {display: false},
+                                            title: {display: false}
+                                        },
+                                        scales: {
+                                            r: {
+                                                suggestedMin: 0,
+                                                suggestedMax: 255,
+                                                ticks: {display: false},
+                                                grid: {display: false},
+                                                pointLabels: {display: false}
+                                            }
+                                        }
+                                    },
+                                    plugins: [ChartDataLabels]
+                                });
+                            } else {
+//                                console.warn(`No se encontró el elemento canvas con ID: ${canvasId}`);
+                            }
+                        });
+                    },
+                    error: function (err) {
+                        console.error('Error al obtener datos:', err);
+                    }
+                });
+
+                $('#searchButton').on('click', function (event) {
+                    event.preventDefault(); // Evita el comportamiento predeterminado del formulario
+
+                    // Recopilar los valores desde los campos ocultos y el formulario
+                    const regiones = $('#hidden-regiones').val().split(',').filter(t => t.trim() !== '');
+                    const tipos = $('#hidden-tipos').val().split(',').filter(t => t.trim() !== '');
+                    const nombres = $('#hidden-nombres').val().split(',').filter(n => n.trim() !== '');
+                    const payload = {
+                        regiones: regiones,
+                        tipos: tipos,
+                        nombres: nombres,
+                        page: 0,
+                        pageSize: 20,
+                        loadAll: false
+                    };
+
+                    $.ajax({
+                        url: '/pokemons',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify(payload),
+                        success: function (response) {
+                            // Reemplazar el contenido del cuerpo con la respuesta HTML
+                            $('body').html(response);
+                            history.pushState({}, "", "http://localhost:8080/pokemons?page=0&loadAll=false");
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error en la solicitud:', error);
+                            alert('Ocurrió un error. Por favor, intenta nuevamente.');
+                        }
+                    });
+                });
+
+                // Capturar selección en el dropdown y agregar chips dinámicos
+                $('#tipo-dropdown').on('click', '.dropdown-item', function () {
+                    const value = $(this).data('value').trim();
+                    if (value) {
+                        addChip(value, "tipo");
+                    }
+                });
+
+                $('#region-dropdown').on('click', '.dropdown-item', function () {
+                    const value = $(this).data('value').trim();
+                    if (value) {
+                        addChip(value, "region");
+                    }
+                });
+
+                $('#nombre-input').on('keypress', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault(); // Evita el envío del formulario
+                        const value = $(this).val().trim();
+                        if (value) {
+                            addChip(value, "nombre");
+                            $(this).val(''); // Limpiar el input
+                        }
+                    }
+                });
+
+                function addChip(value, tipo) {
+                    let container, hiddenInput;
+
+                    if (tipo === "tipo") {
+                        container = $('#tipo-container');
+                        hiddenInput = $('#hidden-tipos');
+                    } else if (tipo === "nombre") {
+                        container = $('#nombre-container');
+                        hiddenInput = $('#hidden-nombres');
+                    } else {
+                        container = $('#region-container');
+                        hiddenInput = $('#hidden-regiones');
+                    }
+
+                    const existingValues = hiddenInput.val().split(',').filter(v => v.trim() !== '');
+
+                    if (!existingValues.includes(value)) {
+                        const chip = $('<div class="chip"></div>').text(value);
+                        const closeButton = $('<button class="btn-close ms-2" aria-label="Close"></button>');
+
+                        closeButton.on('click', function () {
+                            chip.remove();
+                            updateHiddenInput(tipo);
+                            updateCookies(tipo);
+                            toggleSelectos();
+                        });
+
+                        chip.append(closeButton);
+                        container.append(chip);
+                        toggleSelectos();
+
+                        existingValues.push(value);
+                        hiddenInput.val(existingValues.join(','));
+
+                        updateHiddenInput(tipo);
+                        saveFiltersToCookies();
+                    }
+                }
+
+                function updateHiddenInput(tipo) {
+                    let container, hiddenInput;
+
+                    if (tipo === "tipo") {
+                        container = $('#tipo-container');
+                        hiddenInput = $('#hidden-tipos');
+                    } else if (tipo === "nombre") {
+                        container = $('#nombre-container');
+                        hiddenInput = $('#hidden-nombres');
+                    } else {
+                        container = $('#region-container');
+                        hiddenInput = $('#hidden-regiones');
+                    }
+
+                    const values = container.children('.chip').map(function () {
+                        return $(this).text().trim();
+                    }).get();
+
+                    hiddenInput.val(values.join(','));
+                }
+
+                // Función para ocultar/mostrar la sección selectos
+                function toggleSelectos() {
+                    const container = document.getElementById('tipo-container');
+                    const container2 = document.getElementById('nombre-container');
+                    const container3 = document.getElementById('region-container');
+                    const selectosDiv = document.querySelector('.selectos');
+
+                    const isContainerEmpty = container.children.length === 0;
+                    const isContainer2Empty = container2.children.length === 0;
+                    const isContainer3Empty = container3.children.length === 0;
+
+                    selectosDiv.style.display = isContainerEmpty && isContainer2Empty && isContainer3Empty ? 'none' : 'flex';
+                }
+
+                function saveFiltersToCookies() {
+                    // Obtener valores actuales de los inputs antes de guardarlos
+                    const filtros = {
+                        regiones: $('#hidden-regiones').val().trim(),
+                        tipos: $('#hidden-tipos').val().trim(),
+                        nombres: $('#hidden-nombres').val().trim()
+                    };
+
+                    // Guardar en cookies
+                    document.cookie = `filtros=${encodeURIComponent(JSON.stringify(filtros))}; path=/; max-age=86400`;
+
+                    // Verificar que realmente se guardó
+                    const cookies = document.cookie.split(';').map(cookie => cookie.trim());
+                    const filtrosCookie = cookies.find(cookie => cookie.startsWith("filtros="));
+                }
+
+                function getFiltersFromCookies() {
+                    const cookies = document.cookie.split(';').map(cookie => cookie.trim());
+                    const filtrosCookie = cookies.find(cookie => cookie.startsWith("filtros="));
+
+                    if (filtrosCookie) {
+                        try {
+                            const filtros = JSON.parse(decodeURIComponent(filtrosCookie.split('=')[1]));
+
+                            // Asegurarse de que los filtros no estén vacíos antes de agregar chips
+                            if (filtros.regiones && filtros.regiones.length > 0) {
+                                filtros.regiones.split(',').forEach(region => addChip(region, "region"));
+                            }
+
+                            if (filtros.tipos && filtros.tipos.length > 0) {
+                                filtros.tipos.split(',').forEach(tipo => addChip(tipo, "tipo"));
+                            }
+
+                            if (filtros.nombres && filtros.nombres.length > 0) {
+                                filtros.nombres.split(',').forEach(nombre => addChip(nombre, "nombre"));
+                            }
+
+                        } catch (error) {
+                            console.error("Error al parsear las cookies:", error);
+                        }
+                    }
+                }
+
+                function updateCookies(tipo) {
+                    updateHiddenInput(tipo);
+                    saveFiltersToCookies();
+                }
+
+                getFiltersFromCookies();
+            });
+
+        </script>
+    </body>
+</html>
+
